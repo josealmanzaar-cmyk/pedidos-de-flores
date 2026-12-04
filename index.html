@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- AQUÍ INICIO EL ENCABEZADO-->
+    <!-- Encabezado -->
     <header>
         <div class="titulo">
             <h1>Mi bella creación</h1>
@@ -18,8 +18,13 @@
 
     <br>
 
+    <main>
+        <!-- Catálogo desde la base de datos -->
+        <div id="catalogo">
+            <p class="aviso_catalogo">Cargando flores...</p>
+        </div>
 
-        <!-- formulario de compra-->
+        <!-- Formulario de compra -->
         <div class="formulario" id="pedido">
             <h3>Arma tu pedido</h3>
 
@@ -55,7 +60,7 @@
 
             <p class="etiqueta">Forma de pago</p>
             <select id="pago" class="campo">
-                <option>Elige una opción</option>
+                <option value="">Elige una opción</option>
                 <option value="Efectivo">Efectivo</option>
                 <option value="Transferencia">Transferencia</option>
             </select>
@@ -65,7 +70,7 @@
         <button class="wht"><a href="https://wa.me/523122982723"><img src="wht.jpeg" alt="WhatsApp"></a></button>
     </main>
 
-    <!-- Barra del carrito de compras -->
+    <!-- Barra del carrito -->
     <div class="barra_carrito">
         <p>🛒 <span id="piezas"></span> pza · $<span id="total">0.00</span></p>
         <button class="pedido"><a href="#pedido" style="text-decoration:none;">ver pedido</a></button>
@@ -78,7 +83,9 @@
         <p>© 2026 Mi Bella Creación</p>
     </footer>
 
-    <!-- Aquí es el javascript-->    <script src="config.js"></script>
-    <script src="script.js" defer></script>
+    <!-- JavaScript: respeta este orden -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
