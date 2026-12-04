@@ -38,30 +38,32 @@ async function cargarCatalogo() {
 
 function crearTarjeta(f) {
     const tarjeta = el("article");
+    const izquierda = el("div", { className: "producto-izq" });
 
     if (f.imagen && /^[\w.\- ]+$/.test(f.imagen)) {
-        tarjeta.append(el("img", { src: f.imagen, alt: f.nombre }));
+        izquierda.append(el("img", { src: f.imagen, alt: f.nombre }));
     }
 
     const nombre = el("h3", { className: "nm_flor", textContent: f.nombre });
-    const precio = el("p", {
-        className: "precio",
-        textContent: "$" + Number(f.precio) + " " + (f.unidad || "c/u")
-    });
+    const precio = el("p", { className: "precio", textContent: "$" + Number(f.precio) + " " + (f.unidad || "c/u") });
     precio.dataset.precio = Number(f.precio);
-    const descripcion = el("p", { textContent: f.descripcion || "" });
+    const descripcion = el("p", { className: "descripcion", textContent: f.descripcion || "" });
 
-    const quitar = el("button", { className: "quitar", textContent: "-" });
-    const cantidad = el("span", { className: "cantidad", textContent: "0" });
-    const agregar = el("button", { className: "agregar", textContent: "+" });
+    const controles = el("div", { className: "controles" });
+    controles.append(
+        el("button", { className: "quitar", textContent: "-" }),
+        el("span", { className: "cantidad", textContent: "0" }),
+        el("button", { className: "agregar", textContent: "+" })
+    );
     const alCarrito = el("button", { className: "pal_carrito ver_car", textContent: "Agregar al carrito" });
 
-    tarjeta.append(nombre, precio, descripcion, quitar, cantidad, agregar, alCarrito);
+    izquierda.append(nombre, precio, controles, alCarrito);
+    tarjeta.append(izquierda, descripcion);
 
     if (f.disponible === false) {
         tarjeta.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         tarjeta.style.opacity = "0.5";
-        tarjeta.append(el("p", { textContent: "❌ No disponible por ahora", style: "font-weight:bold" }));
+        izquierda.append(el("p", { textContent: "❌ No disponible por ahora" }));
     }
     return tarjeta;
 }
@@ -73,19 +75,14 @@ catalogo.addEventListener("click", function (e) {
     if (!tarjeta) return;
 
     const cantidad = tarjeta.querySelector(".cantidad");
-    let numero = Number(cantidad.textContent);
+    const numero = Number(cantidad.textContent);
 
     if (boton.classList.contains("agregar")) {
         cantidad.textContent = numero + 1;
-
     } else if (boton.classList.contains("quitar")) {
         if (numero > 0) { cantidad.textContent = numero - 1; }
-
     } else if (boton.classList.contains("ver_car")) {
-        if (numero === 0) {
-            alert("No se ha agregado ningún producto");
-            return;
-        }
+        if (numero === 0) { alert("No se ha agregado ningún producto"); return; }
         agregarAlCarrito(
             tarjeta.querySelector(".nm_flor").textContent,
             Number(tarjeta.querySelector(".precio").dataset.precio),
@@ -99,6 +96,7 @@ function agregarAlCarrito(nombre, dinero, numero) {
     suma_total += dinero * numero;
     piezas.textContent = Number(piezas.textContent) + numero;
     div.classList.replace("barra_carrito", "visible");
+    document.body.classList.add("con_carrito");
 
     const li = el("li", { className: "listo" });
     li.dataset.nombre = nombre;
@@ -107,22 +105,23 @@ function agregarAlCarrito(nombre, dinero, numero) {
     li.append(nombre + " x " + numero + " ");
     li.append(el("button", { className: "eliminar quit", textContent: "🗑️" }));
     lista.append(li);
-
     actualizarTotales();
 }
 
 lista.addEventListener("click", function (e) {
-    if (e.target.classList.contains("quit")) {
-        const li = e.target.closest("li");
-        suma_total -= Number(li.dataset.precio);
-        piezas.textContent = Number(piezas.textContent) - Number(li.dataset.piezas);
-        li.remove();
-        actualizarTotales();
-        if (Number(piezas.textContent) === 0) {
-            div.classList.replace("visible", "barra_carrito");
-        }
-    }
+    if (!e.target.classList.contains("quit")) return;
+    const li = e.target.closest("li");
+    suma_total -= Number(li.dataset.precio);
+    piezas.textContent = Number(piezas.textContent) - Number(li.dataset.piezas);
+    li.remove();
+    actualizarTotales();
+    if (Number(piezas.textContent) === 0) { ocultarBarra(); }
 });
+
+function ocultarBarra() {
+    div.classList.replace("visible", "barra_carrito");
+    document.body.classList.remove("con_carrito");
+}
 
 function actualizarTotales() {
     total.textContent = suma_total.toFixed(2);
@@ -134,7 +133,7 @@ function reiniciarCarrito() {
     suma_total = 0;
     piezas.textContent = "0";
     actualizarTotales();
-    div.classList.replace("visible", "barra_carrito");
+    ocultarBarra();
 }
 
 entrega.addEventListener("change", function () {
@@ -203,12 +202,9 @@ btn_enviar.addEventListener("click", async function () {
     if (notas) { mensaje += "\nNotas: " + notas; }
 
     reiniciarCarrito();
-    document.getElementById("nombreCliente").value = "";
-    document.getElementById("telefono").value = "";
-    document.getElementById("direccion").value = "";
-    inputFecha.value = "";
-    document.getElementById("notas").value = "";
-    document.getElementById("pago").value = "";
+    ["nombreCliente", "telefono", "direccion", "fecha", "notas", "pago"].forEach(function (id) {
+        document.getElementById(id).value = "";
+    });
 
     alert("¡Pedido enviado! Gracias por tu compra 🌸");
 
